@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPU算力服务器配置单与平台接入对照表</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --text:#1a1e26; --muted:#5d6673;
+    --border:#e2e6ed; --accent:#2563eb; --accent-soft:#eff5ff;
+    --teal:#0d9488; --teal-soft:#ecfdf6; --warn:#c2740b; --warn-soft:#fff8e8;
+    --danger:#c62f36; --danger-soft:#fef0f0; --success:#15803d; --success-soft:#eefbf2;
+    --radius:12px; --shadow:0 1px 3px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.65;font-size:14px;padding:32px 20px 64px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header{margin-bottom:28px}
+  h1{font-size:26px;font-weight:600;letter-spacing:-.4px;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:13px}
+  .meta{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+  .tag{background:var(--accent-soft);color:var(--accent);border:1px solid #d5e5ff;
+    padding:3px 10px;border-radius:999px;font-size:12px}
+  .notice{background:var(--warn-soft);border:1px solid #f5dfae;border-left:3px solid var(--warn);
+    border-radius:8px;padding:14px 18px;margin:20px 0 28px;font-size:13px;color:#7a4d07}
+  .notice b{color:#6b4206}
+  section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:26px 28px;margin-bottom:22px}
+  h2{font-size:18px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  h2 .num{background:var(--accent);color:#fff;width:26px;height:26px;border-radius:7px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  .lead{color:var(--muted);font-size:13px;margin-bottom:20px}
+  h3{font-size:15px;font-weight:600;margin:22px 0 10px;padding-left:10px;border-left:3px solid var(--teal)}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+  th{background:#f3f5f9;color:#414b5a;font-weight:600;text-align:left;padding:10px 12px;
+    border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid #edf0f4;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafbfc}
+  .money{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .em{color:var(--accent);font-weight:600}
+  .pill{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap}
+  .p-blue{background:var(--accent-soft);color:var(--accent)}
+  .p-teal{background:var(--teal-soft);color:var(--teal)}
+  .p-warn{background:var(--warn-soft);color:var(--warn)}
+  .p-red{background:var(--danger-soft);color:var(--danger)}
+  .p-gray{background:#f0f2f5;color:#697386}
+  .tier{border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:16px;background:#fcfdff}
+  .tier-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  .tier-head strong{font-size:15px}
+  .tier-head .price{color:var(--danger);font-weight:600;font-variant-numeric:tabular-nums}
+  .tier-head .power{color:var(--muted);font-size:12px}
+  .tier-note{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+  @media(max-width:760px){.calc{grid-template-columns:1fr}}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  .field input,.field select{width:100%;padding:8px 10px;border:1px solid var(--border);
+    border-radius:7px;font-size:13px;background:#fff;color:var(--text);font-family:inherit}
+  .field input:focus,.field select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .results{margin-top:22px;padding:18px 20px;border-radius:10px;background:var(--accent-soft);
+    border:1px solid #d5e5ff;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  @media(max-width:760px){.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .res-label{font-size:11px;color:#4a66a8;margin-bottom:4px}
+  .res-val{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;color:#1c4fa8}
+  .res-note{font-size:11px;color:#6b82b5;margin-top:2px}
+  .formula{margin-top:14px;font-size:12px;color:var(--muted);background:#f7f9fc;
+    border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-family:ui-monospace,Consolas,monospace}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .callout{border:1px solid var(--border);border-radius:9px;padding:14px 16px;background:#fcfdff}
+  .callout h4{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+  .callout ul{margin-left:18px;font-size:12.5px;color:#414b5a}
+  .callout li{margin-bottom:5px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+  .d-red{background:var(--danger)} .d-warn{background:var(--warn)} .d-teal{background:var(--teal)}
+  .source{font-size:11px;color:#8b94a3;margin-top:14px;line-height:1.7}
+  footer{text-align:center;color:#9aa3b2;font-size:11px;margin-top:30px}
+  .kbd{font-family:ui-monospace,Consolas,monospace;background:#f0f2f5;border:1px solid var(--border);
+    border-radius:4px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>GPU 算力服务器 · 机器配置单与平台接入对照表</h1>
+  <div class="sub">三档硬件方案 / 10 个平台横向对照 / 交互式收益测算 / 采购与合规避坑</div>
+  <div class="meta">
+    <span class="tag">版本 2026-12-08</span>
+    <span class="tag">价格口径：人民币含税量级</span>
+    <span class="tag">测算周期：3 年直线折旧</span>
+  </div>
+</header>
+
+<div class="notice">
+  <b>先说结论：</b>散户能稳定拿到的主力卡是 <b>4090 / 5090</b>（华强北与经销商渠道），H100/H200 基本被头部云厂与大型智算集群锁走，需资质与用途审核。收益的命门不是卡，是 <b>电价（建议 ≤0.45 元/度）+ 上架率（≥70% 才不亏）+ 结算口径</b>。以下所有价格均为 2026 年底行情量级，仅作预算参考，下单前请按实时渠道价复核。
+</div>
+
+<section>
+  <h2><span class="num">1</span>机器配置单（三档）</h2>
+  <p class="lead">按"试水 → 主力 → 专业"分级。消费级卡务必选涡轮版或改装散热，长期满载下普通风冷显卡显存温度易超 90℃。</p>
+
+  <div class="tier">
+    <div class="tier-head">
+      <strong>A 档 · 单卡试水工作站</strong>
+      <span class="price">¥2.4万 – 3.5万</span>
+      <span class="power">整机满载约 600 W</span>
+      <span class="pill p-blue">个人接单 / 平台挂单验证</span>
+    </div>
+    <div class="tier-note">目的不是赚钱，是跑通"环境 → 挂单 → 结算"闭环，验证所在网络的实际上架率。</div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>部件</th><th>推荐型号</th><th>数量</th><th>参考单价</th><th>选型要点</th></tr></thead>
+      <tbody>
+        <tr><td>GPU</td><td>RTX 4090 24GB 涡轮版 / 二手</td><td>1</td><td class="money">¥16,000–21,000</td><td>4090 已停产，2026 年底渠道价波动大；24G 显存可跑 7B/14B 推理</td></tr>
+        <tr><td>CPU</td><td>Xeon Silver 4314 / EPYC 7302</td><td>1</td><td class="money">¥1,500–3,000</td><td>16 核够用，重点是 PCIe 通道数而非主频</td></tr>
+        <tr><td>主板</td><td>单路服务器主板（X12SPI-TF 等）</td><td>1</td><td class="money">¥2,000–3,500</td><td>确认 PCIe 4.0 x16 直连，避免通道共享降速</td></tr>
+        <tr><td>内存</td><td>64GB DDR4 ECC（4×16GB）</td><td>1 套</td><td class="money">¥1,200–2,000</td><td>ECC 必需，长时间训练防比特翻转</td></tr>
+        <tr><td>存储</td><td>1TB NVMe 系统 + 2TB NVMe 数据</td><td>1 套</td><td class="money">¥1,500–2,500</td><td>数据集与检查点单独放数据盘，便于迁移</td></tr>
+        <tr><td>电源</td><td>1000W 80+ 钛金</td><td>1</td><td class="money">¥800–1,500</td><td>4090 瞬时功耗尖峰高，留 150W 以上余量</td></tr>
+        <tr><td>散热 / 机箱</td><td>4U 塔式风道 + 工作站机箱</td><td>1 套</td><td class="money">¥1,000–2,000</td><td>7×24 运行优先风冷，水冷泵老化漏液风险高</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head">
+      <strong>B 档 · 四卡主力服务器</strong>
+      <span class="price">¥10万 – 14万（4090）/ ¥15万 – 19万（5090）</span>
+      <span class="power">整机满载约 2.4–3.0 kW</span>
+      <span class="pill p-teal">稳定接单 / 多平台路由</span>
+    </div>
+    <div class="tier-note">性价比甜点位。4 卡可切分给不同租户，单卡故障时不影响整机，适合同时挂 2–3 个平台做路由。</div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>部件</th><th>推荐型号</th><th>数量</th><th>参考单价</th><th>选型要点</th></tr></thead>
+      <tbody>
+        <tr><td>GPU</td><td>RTX 4090 24GB ×4 或 RTX 5090 32GB ×4</td><td>4</td><td class="money">¥6.4万–13.2万</td><td>5090 显存 32G，单卡租金高 40% 左右；注意改装卡稳定性打折</td></tr>
+        <tr><td>CPU</td><td>Xeon Gold 6330（双路）</td><td>2</td><td class="money">¥8,000–12,000</td><td>双路提供足够通道喂满 4 卡</td></tr>
+        <tr><td>主板</td><td>双路 4U 服务器主板（4×PCIe 4.0 x16）</td><td>1</td><td class="money">¥8,000–12,000</td><td>确认物理间距兼容涡轮卡厚度</td></tr>
+        <tr><td>内存</td><td>256GB DDR4 ECC</td><td>1 套</td><td class="money">¥6,000–10,000</td><td>多租户并发时内存是隐性瓶颈</td></tr>
+        <tr><td>存储</td><td>2×960GB NVMe RAID1 + 4TB NVMe 数据盘</td><td>1 套</td><td class="money">¥4,000–6,000</td><td>系统盘做 RAID1，避免单盘故障导致整机下线</td></tr>
+        <tr><td>电源</td><td>2×2000W 冗余钛金</td><td>2</td><td class="money">¥4,000–6,000</td><td>冗余电源是托管机房的硬性要求</td></tr>
+        <tr><td>网络</td><td>双万兆网卡</td><td>1</td><td class="money">¥2,000–3,000</td><td>星松云要求上行 ≥200Mbps、下行 ≥1000Mbps</td></tr>
+        <tr><td>散热 / 机箱</td><td>4U 机架涡轮风道</td><td>1 套</td><td class="money">¥3,000–5,000</td><td>堵风棉与导风罩必须装，否则卡间温差超 15℃</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head">
+      <strong>C 档 · 八卡专业训练服务器</strong>
+      <span class="price">¥60万–120万（A100）/ ¥170万–260万（H100）</span>
+      <span class="power">整机满载约 5–6.5 kW</span>
+      <span class="pill p-warn">企业长协 / 需资质</span>
+    </div>
+    <div class="tier-note">此档已不是"个人挂机"逻辑。需要公司主体、IDC/IRCS 许可、低电价机房资源与 3–5 年长协支撑；单价虽高，但折旧与空置风险同步放大。</div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>部件</th><th>推荐型号</th><th>数量</th><th>参考单价</th><th>选型要点</th></tr></thead>
+      <tbody>
+        <tr><td>GPU</td><td>A100 80GB ×8（二手）/ H100 80GB ×8</td><td>8</td><td class="money">¥48万–240万</td><td>中小企业基本拿不到原厂配额；二手 A100 是主要渠道</td></tr>
+        <tr><td>CPU</td><td>双路 Xeon Gold 6430 / EPYC 9654</td><td>2</td><td class="money">¥2万–4万</td><td>需匹配 8 卡通道需求</td></tr>
+        <tr><td>主板 / 准系统</td><td>8 卡 GPU 服务器（Supermicro 4028GR-TRT 等）</td><td>1</td><td class="money">¥3万–6万</td><td>确认 PCIe 拓扑与 NVLink 桥接能力</td></tr>
+        <tr><td>内存</td><td>512GB–1TB DDR5 ECC</td><td>1 套</td><td class="money">¥2万–4万</td><td>大模型训练时 host memory 决定数据加载效率</td></tr>
+        <tr><td>存储</td><td>2×1.92TB NVMe RAID1 + 15TB NVMe</td><td>1 套</td><td class="money">¥1.5万–3万</td><td>检查点写入会串行化整个集群，必须高速盘</td></tr>
+        <tr><td>网络</td><td>InfiniBand 200G/400G + 双万兆</td><td>1 套</td><td class="money">¥2万–5万</td><td>多卡通信瓶颈在互联，以太网方案尾延迟明显更高</td></tr>
+        <tr><td>电源</td><td>4×3000W 冗余</td><td>4</td><td class="money">¥1.5万–2.5万</td><td>机房需匹配三相供电与机柜承重</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="source">价格来源量级参考：2026 年渠道端显卡行情（单卡 4090/5090 约 1.6–3.5 万元，A100 6–12 万元，H100/H200 20–30 万元）、整机配置成本拆解、京东在售整机报价。显卡已停产/换代，实际价格以当日渠道为准。</div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>平台接入对照表</h2>
+  <p class="lead">先分清角色：<span class="pill p-teal">供给方</span> 是你把卡挂上去出租；<span class="pill p-blue">零售方</span> 是你作为客户去租卡，仅作定价参考。国内零售平台不一定开放个人挂卡，接入前须确认。结算币种与提现门槛是隐性成本。</p>
+  <div class="table-scroll"><table>
+    <thead><tr>
+      <th>平台</th><th>角色</th><th>最低门槛</th><th>抽成 / 到手</th><th>结算方式</th><th>4090 收益参考</th><th>设置难度</th><th>适配建议</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><b>星松云</b><br><span style="font-size:11px;color:#5d6673">国内 · 持牌</span></td>
+        <td><span class="pill p-teal">供给方</span></td>
+        <td>物理 X86、显存 ≥12G<br>上行 ≥200Mbps / 下行 ≥1000Mbps</td>
+        <td>按型号单价 × 调用时长</td>
+        <td>人民币，次月 18 日自动结算<br>约 3 工作日审核部署</td>
+        <td class="money">按平台单价</td>
+        <td><span class="pill p-blue">中</span></td>
+        <td>持 B1-20213553 增值电信许可，合规路径最稳；适合国内个人/工作室</td>
+      </tr>
+      <tr>
+        <td><b>Vast.ai</b><br><span style="font-size:11px;color:#5d6673">海外 P2P</span></td>
+        <td><span class="pill p-teal">供给方</span></td>
+        <td>显存 ≥8GB<br>Linux + Docker</td>
+        <td>10–15% / 到手 85–90%</td>
+        <td>加密钱包（BTC/USD）</td>
+        <td class="money">$0.55–1.50/h</td>
+        <td><span class="pill p-warn">较高</span></td>
+        <td>定价自主权最大、费用最低；需自己盯价格竞争，新卖家信誉起步慢</td>
+      </tr>
+      <tr>
+        <td><b>RunPod</b><br><span style="font-size:11px;color:#5d6673">海外社区云</span></td>
+        <td><span class="pill p-teal">供给方</span></td>
+        <td>显存 ≥16GB<br>装 Provider 代理</td>
+        <td>约 7% / 到手约 93%</td>
+        <td>美元 Stripe，最低提现 $50</td>
+        <td class="money">$0.50–1.20/h</td>
+        <td><span class="pill p-blue">中低</span></td>
+        <td>到手比例最高、引导完善；Community 层拿的是 Secure Cloud 溢出订单，单量偏少</td>
+      </tr>
+      <tr>
+        <td><b>Salad</b><br><span style="font-size:11px;color:#5d6673">海外消费级</span></td>
+        <td><span class="pill p-teal">供给方</span></td>
+        <td>显存 ≥6GB，装应用即可</td>
+        <td>20–25% / 到手 75–80%</td>
+        <td>Salad Balance，最低提现 $5</td>
+        <td class="money">头部约 $0.624/h<br>普通月 $100–200</td>
+        <td><span class="pill p-teal">最低</span></td>
+        <td>5–10 分钟上手，适合闲置游戏 PC；抽成最高、结算灵活性有限</td>
+      </tr>
+      <tr>
+        <td><b>io.net</b><br><span style="font-size:11px;color:#5d6673">DePIN 分布式</span></td>
+        <td><span class="pill p-teal">供给方</span></td>
+        <td>运行 worker 软件</td>
+        <td>约 20% / 到手 80%</td>
+        <td>IO 代币（租客付 USDC）</td>
+        <td class="money">约 $0.28/h</td>
+        <td><span class="pill p-blue">中</span></td>
+        <td>代币结算多一层价格波动；定价比大型云低 50–70%，适合空闲兜底</td>
+      </tr>
+      <tr>
+        <td><b>Lambda Cloud</b><br><span style="font-size:11px;color:#5d6673">企业级</span></td>
+        <td><span class="pill p-teal">供给方</span></td>
+        <td>A100 及以上企业级卡</td>
+        <td>协商确定</td>
+        <td>银行转账</td>
+        <td class="money">企业级费率更高</td>
+        <td><span class="pill p-warn">高</span></td>
+        <td>30–60 分钟设置；只收企业级硬件，不适合散卡</td>
+      </tr>
+      <tr>
+        <td><b>CoreWeave</b><br><span style="font-size:11px;color:#5d6673">数据中心级</span></td>
+        <td><span class="pill p-teal">供给方</span></td>
+        <td>企业级 / 机架规模</td>
+        <td>协商确定</td>
+        <td>银行转账</td>
+        <td class="money">规模定价</td>
+        <td><span class="pill p-red">很高</span></td>
+        <td>数天至数周入驻，销售审核制；面向批量容量提供者</td>
+      </tr>
+      <tr>
+        <td><b>AutoDL</b><br><span style="font-size:11px;color:#5d6673">国内零售</span></td>
+        <td><span class="pill p-blue">零售参考</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>人民币，按秒计费</td>
+        <td class="money">约 ¥1.98/h<br>学生 ¥1.49</td>
+        <td><span class="pill p-teal">低</span></td>
+        <td>高校渗透率高、镜像最丰富；作为国内挂牌价参照系，挂卡需单独确认</td>
+      </tr>
+      <tr>
+        <td><b>恒源云</b><br><span style="font-size:11px;color:#5d6673">国内零售</span></td>
+        <td><span class="pill p-blue">零售参考</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>人民币，按量/包周</td>
+        <td class="money">约 ¥1.32–2.00/h</td>
+        <td><span class="pill p-teal">低</span></td>
+        <td>OSS 先传后开、包周灵活；作为国内低价参照系</td>
+      </tr>
+      <tr>
+        <td><b>智星云</b><br><span style="font-size:11px;color:#5d6673">国内零售</span></td>
+        <td><span class="pill p-blue">零售参考</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>人民币，时/日/月</td>
+        <td class="money">约 ¥1.65/h</td>
+        <td><span class="pill p-teal">低</span></td>
+        <td>云主机 + 裸金属 + NVLink 8 卡池；作为国内挂牌价参照系</td>
+      </tr>
+    </tbody>
+  </table></div>
+  <div class="source">数据来源：GPUnex 2026 年平台对比、三个皮匠报告平台核心数据表（2026-11-09）、各平台公开定价与卖家文档、国内 GPU 零售平台横评。全国单卡短期零售均价（2026-11-09）：4090 约 1.78 元/卡时，A100-80G 约 9.64 元/卡时，H100-80G 约 15.29 元/卡时。</div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>交互式收益测算器</h2>
+  <p class="lead">填入你的实际数字，即时计算月现金流、全成本净利、回本周期与保本利用率。默认值已按国内散户场景预设（1 张 4090、挂牌 2.5 元/卡时、利用率 50%、电价 0.6 元/度）。</p>
+  <div class="calc">
+    <div class="field">
+      <label>卡型预设</label>
+      <select id="gpuPreset">
+        <option value="4090">RTX 4090 24GB</option>
+        <option value="5090">RTX 5090 32GB</option>
+        <option value="a100">A100 80GB</option>
+        <option value="h100">H100 80GB</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>卡数量</label>
+      <input type="number" id="count" value="1" min="1" max="64">
+    </div>
+    <div class="field">
+      <label>挂牌价（元 / 卡·小时）</label>
+      <input type="number" id="price" value="2.5" step="0.01" min="0">
+    </div>
+    <div class="field">
+      <label>利用率（%）</label>
+      <input type="number" id="util" value="50" min="0" max="100">
+    </div>
+    <div class="field">
+      <label>电价（元 / 度）</label>
+      <input type="number" id="power" value="0.6" step="0.01" min="0">
+    </div>
+    <div class="field">
+      <label>平台抽成（%）</label>
+      <input type="number" id="fee" value="20" min="0" max="100">
+    </div>
+    <div class="field">
+      <label>单卡采购价（元）</label>
+      <input type="number" id="capex" value="18000" min="0">
+    </div>
+    <div class="field">
+      <label>整机摊销功耗 · 满载 / 空闲（W/卡）</label>
+      <div style="display:flex;gap:8px">
+        <input type="number" id="wLoad" value="520" min="0" style="width:50%">
+        <input type="number" id="wIdle" value="110" min="0" style="width:50%">
+      </div>
+    </div>
+    <div class="field">
+      <label>其他月成本合计（元：托管+带宽+运维）</label>
+      <input type="number" id="other" value="0" min="0">
+    </div>
+    <div class="field">
+      <label>折旧年限（年）</label>
+      <select id="years">
+        <option value="3">3 年（财务口径）</option>
+        <option value="4">4 年（重度计算寿命）</option>
+        <option value="5">5 年（轻负载）</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="results">
+    <div><div class="res-label">月现金流（未扣折旧）</div><div class="res-val" id="rCash">—</div><div class="res-note">真正到手的钱</div></div>
+    <div><div class="res-label">月全成本净利</div><div class="res-val" id="rNet">—</div><div class="res-note">扣除折旧后</div></div>
+    <div><div class="res-label">硬件回本周期</div><div class="res-val" id="rPayback">—</div><div class="res-note">按现金流口径</div></div>
+    <div><div class="res-label">保本利用率</div><div class="res-val" id="rBreak">—</div><div class="res-note">低于此值即亏损</div></div>
+  </div>
+  <div class="formula" id="detail">—</div>
+  <div class="source">模型：月 rented 卡时 = 730 × 利用率 × 卡数；收入 = 挂牌价 × rented 卡时；平台费 = 收入 × 抽成率；电费 = [(满载功率×利用率 + 空闲功率×(1−利用率)) ÷ 1000] × 730 × 卡数 × 电价；折旧 = 采购价 × 卡数 ÷ (年限×12)。每月按 730 小时计。模型未含税费、贷款利息与残值，仅为规划估算，不构成投资建议。</div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>采购与运营避坑清单</h2>
+  <div class="grid2">
+    <div class="callout">
+      <h4><span class="dot d-red"></span>资金盘与虚高报价</h4>
+      <ul>
+        <li>"买卡收租金""托管躺赚"且承诺固定高回报、要预付款或拉人提成的，是资金盘。2026 年 AcoreX 无量 AI 算力等已曝光。</li>
+        <li>有用户投入 61 万元购买虚拟算力托管，平台跑路后 40 万本金无法取出。</li>
+        <li>典型虚高报价：H200 报价 11.6 万元/月/台，同期 H100 市场价约 5 万元/月，高出一个数量级。</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <h4><span class="dot d-warn"></span>账本与结算口径</h4>
+      <ul>
+        <li>合同写明结算口径是"租赁开始到结束"而非"开机"，否则平台可把开机时长算成租赁时长。</li>
+        <li>要求逐卡 API 机时账单或每周导出 CSV；无明细的默认存在 5–10% 结算偏差。</li>
+        <li>某实测对账显示平均偏差 1.2%、最大 3.6%；连续 7 天出租率低于 20% 的卡应下架检修。</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <h4><span class="dot d-warn"></span>硬件与电费</h4>
+      <ul>
+        <li>4090 已停产，二手市场价差极大；改装卡长期满载稳定性打折，显存温度长期超 90℃ 会加速焊点老化。</li>
+        <li>电费是生命线：商业电 0.8–1.2 元/度基本吞掉利润，西部水电/煤电富集区可压到 0.3–0.45 元/度。</li>
+        <li>系统级功耗别忘了 CPU/RAM/风扇额外 100–200W，每月多几十元。</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <h4><span class="dot d-teal"></span>用途与风控</h4>
+      <ul>
+        <li>已发生设备方把 4090 挂上平台后被用于生成违规内容，导致 IP 与硬件序列号被上游封禁的案例。</li>
+        <li>签约前确认"用途白名单 + 逐卡机时水印 + 日结对账"三件事。</li>
+        <li>保守预期：新卖家首月利用率 30–40%，消费级卡稳定 50–55%，企业级 60–70%。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">5</span>合规红线</h2>
+  <div class="lead" style="margin-bottom:14px">对外按卡时计费、弹性扩缩、API 远程调用，业务实质可能落入 B11 互联网资源协作服务，原则上需要增值电信业务许可证（IDC/IRCS）。</div>
+  <div class="grid2">
+    <div class="callout">
+      <h4><span class="dot d-teal"></span>相对稳妥的两种路径</h4>
+      <ul>
+        <li>接入持牌平台（如星松云，持 B1-20213553）由平台统一调度与结算。</li>
+        <li>做一次性私有化交付，把系统控制权移交客户，属于项目制交付而非对外经营。</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <h4><span class="dot d-red"></span>无证经营后果</h4>
+      <ul>
+        <li>责令改正、没收违法所得，处违法所得 3–5 倍罚款。</li>
+        <li>无所得或不足 5 万元，处 10–100 万元罚款；情节严重可停业整顿。</li>
+        <li>若延伸到面向公众的生成式 AI 服务，另行判断备案义务；只提供底层算力一般不当然成为 AI 服务提供者。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="source">合规依据：《电信业务分类目录（2015 年版）》《电信业务经营许可管理办法》《电信条例》第七十条；德恒、汉坤律师事务所算力产业合规指引（2026）。</div>
+</section>
+
+<footer>本表由牛马整理 · 数据截至 2026-12-08 · 价格随行情波动，决策前请复核实时报价</footer>
+</div>
+
+<script>
+(function(){
+  var presets = {
+    '4090': {capex:18000, price:2.5, wLoad:520, wIdle:110},
+    '5090': {capex:32000, price:4.0, wLoad:650, wIdle:130},
+    'a100': {capex:90000, price:9.64, wLoad:400, wIdle:90},
+    'h100': {capex:220000, price:15.29, wLoad:700, wIdle:120}
+  };
+  var ids = ['count','price','util','power','fee','capex','wLoad','wIdle','other'];
+  function el(id){return document.getElementById(id)}
+  function n(id){var v=parseFloat(el(id).value);return isNaN(v)?0:v}
+  function fmt(v){return '¥' + Math.round(v).toLocaleString('zh-CN')}
+
+  el('gpuPreset').addEventListener('change', function(){
+    var p = presets[this.value];
+    if(!p) return;
+    el('capex').value = p.capex;
+    el('price').value = p.price;
+    el('wLoad').value = p.wLoad;
+    el('wIdle').value = p.wIdle;
+    calc();
+  });
+  ids.forEach(function(id){el(id).addEventListener('input', calc)});
+  el('years').addEventListener('change', calc);
+
+  function calc(){
+    var count=Math.max(0,n('count')), price=Math.max(0,n('price'));
+    var util=Math.min(100,Math.max(0,n('util')))/100;
+    var power=Math.max(0,n('power')), fee=Math.min(100,Math.max(0,n('fee')))/100;
+    var capex=Math.max(0,n('capex')), wL=Math.max(0,n('wLoad')), wI=Math.max(0,n('wIdle'));
+    var other=Math.max(0,n('other')), years=parseFloat(el('years').value)||3;
+    var H=730;
+    var rented=H*util*count;
+    var revenue=price*rented;
+    var feeCost=revenue*fee;
+    var powerCost=((wL*util+wI*(1-util))/1000)*H*count*power;
+    var dep=capex*count/(years*12);
+    var cash=revenue-feeCost-powerCost-other;
+    var net=cash-dep;
+    var invest=capex*count;
+    var payback=cash>0?(invest/cash).toFixed(1):'不回本';
+    var a=price*H*(1-fee);
+    var b=((wL-wI)/1000)*H*power;
+    var c=(wI/1000)*H*power+other+dep;
+    var breakEven=(a-b)>0?Math.min(100,Math.max(0,c/(a-b)*100)).toFixed(1):'无解';
+
+    el('rCash').textContent=fmt(cash);
+    el('rNet').textContent=fmt(net);
+    el('rPayback').textContent=payback==='不回本'?payback:(payback+' 个月');
+    el('rBreak').textContent=breakEven==='无解'?breakEven:(breakEven+'%');
+    el('rNet').style.color=net<0?'var(--danger)':'var(--accent)';
+    el('rCash').style.color=cash<0?'var(--danger)':'var(--accent)';
+
+    el('detail').textContent=
+      '月租卡时 '+rented.toFixed(0)+' h ｜ 收入 '+fmt(revenue)+' − 平台费 '+fmt(feeCost)+
+      ' − 电费 '+fmt(powerCost)+' − 其他 '+fmt(other)+' = 现金流 '+fmt(cash)+
+      ' ｜ 再扣折旧 '+fmt(dep)+' = 净利 '+fmt(net)+
+      ' ｜ 硬件投入 '+fmt(invest);
+  }
+  calc();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星松云 GPU 算力接入 · 对接实操清单</title>
+<style>
+  :root{
+    --bg:#f5f7fa;--card:#fff;--text:#1a1e26;--muted:#5d6673;--border:#e2e6ed;
+    --accent:#2563eb;--accent-soft:#eff5ff;--teal:#0d9488;--teal-soft:#ecfdf6;
+    --warn:#c2740b;--warn-soft:#fff8e8;--danger:#c62f36;--danger-soft:#fef0f0;
+    --radius:12px;--shadow:0 1px 3px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.65;font-size:14px;padding:32px 20px 64px}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:24px}
+  h1{font-size:25px;font-weight:600;letter-spacing:-.4px;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:13px}
+  .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border:1px solid #d5e5ff;
+    padding:3px 10px;border-radius:999px;font-size:12px;margin:10px 6px 0 0}
+  .notice{background:var(--danger-soft);border:1px solid #f3cdcf;border-left:3px solid var(--danger);
+    border-radius:8px;padding:14px 18px;margin:20px 0 24px;font-size:13px;color:#8c2c31}
+  .notice b{color:#7d2227}
+  section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:24px 26px;margin-bottom:20px}
+  h2{font-size:17px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  h2 .num{background:var(--accent);color:#fff;width:25px;height:25px;border-radius:7px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+  .lead{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+  th{background:#f3f5f9;color:#414b5a;font-weight:600;text-align:left;padding:9px 11px;
+    border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:9px 11px;border-bottom:1px solid #edf0f4;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafbfc}
+  .money{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap}
+  .p-blue{background:var(--accent-soft);color:var(--accent)}
+  .p-teal{background:var(--teal-soft);color:var(--teal)}
+  .p-warn{background:var(--warn-soft);color:var(--warn)}
+  .p-red{background:var(--danger-soft);color:var(--danger)}
+  .step{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px;background:#fcfdff}
+  .step-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .step-head input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex:none}
+  .step-head strong{font-size:14.5px}
+  .step-head .badge{font-size:11px;color:var(--muted);background:#f0f2f5;padding:2px 8px;border-radius:5px}
+  .step ul{margin-left:26px;font-size:13px;color:#414b5a}
+  .step li{margin-bottom:6px}
+  .key{background:var(--warn-soft);color:#7a4d07;padding:1px 6px;border-radius:4px;font-weight:600}
+  .crit{background:var(--danger-soft);color:#a52a30;padding:1px 6px;border-radius:4px;font-weight:600}
+  .cmd{font-family:ui-monospace,Consolas,monospace;background:#f0f2f5;border:1px solid var(--border);
+    border-radius:4px;padding:1px 6px;font-size:12px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .callout{border:1px solid var(--border);border-radius:9px;padding:14px 16px;background:#fcfdff}
+  .callout h4{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+  .callout ul{margin-left:18px;font-size:12.5px;color:#414b5a}
+  .callout li{margin-bottom:5px}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+  .d-red{background:var(--danger)}.d-warn{background:var(--warn)}.d-teal{background:var(--teal)}
+  .sources{font-size:12px;color:#5d6673;line-height:1.9}
+  .sources a{color:var(--accent);text-decoration:none}
+  .sources a:hover{text-decoration:underline}
+  .progress{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--border);
+    border-radius:10px;padding:10px 16px;margin-bottom:18px;display:flex;align-items:center;
+    gap:14px;box-shadow:var(--shadow);font-size:12px;color:var(--muted)}
+  .progress b{color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
+  .bar{flex:1;height:6px;background:#edf0f4;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
+  footer{text-align:center;color:#9aa3b2;font-size:11px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>星松云 GPU 算力接入 · 对接实操清单</h1>
+  <div class="sub">按官方技术文档逐条整理 · 可勾选打勾 · 自动保存进度</div>
+  <div>
+    <span class="tag">运营主体：星松信息科技（郑州）有限公司</span>
+    <span class="tag">持牌：B1-20213553</span>
+    <span class="tag">结算：次月 18 日</span>
+    <span class="tag">文档核对：2026-12-09</span>
+  </div>
+</header>
+
+<div class="notice">
+  <b>两个必须先确认的口径矛盾：</b>官网首页写「显存 12G+ 可接入」，但业务招募首页写主推的 <b>AI 云计算 N 要求单机 4 卡及以上、显存 24G 及以上</b>，详细接入页又写「12G 以上，建议 4 卡起」；网络口径同样有「100M 以上」与「上行 200Mbps / 下行 1000Mbps」两种表述。<b>以详细文档为准，并在联系客服时当面确认单卡能否接入、走哪个业务线。</b>本清单按「4 卡 24G 主推业务」编排。
+</div>
+
+<div class="progress"><span>完成进度 <b id="pct">0 / 0</b></span><div class="bar"><i id="barFill"></i></div><span id="pctText">0%</span></div>
+
+<section>
+  <h2><span class="num">1</span>硬性门槛自检</h2>
+  <p class="lead">任一关键项不达标，上机审核会直接卡住。数据盘和网卡是最常见的两个翻车点。</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>项目</th><th>官方要求</th><th>备注 / 风险</th></tr></thead>
+    <tbody>
+      <tr><td>GPU</td><td>NVIDIA 显存 12G 以上；主推业务要求单机 4 卡起、24G 以上；重点需求 5090 / 4090 / 3090</td><td><span class="pill p-warn">口径不一</span> 单卡需向客服确认适配业务</td></tr>
+      <tr><td>CPU</td><td>每张 GPU 不少于 10 线程</td><td>4 卡机至少 40 线程</td></tr>
+      <tr><td>内存</td><td>总显存的 2 倍及以上</td><td>4×24G 卡建议 ≥192G</td></tr>
+      <tr><td>系统盘</td><td>SSD / NVMe，240G 及以上，<b>禁止机械盘</b></td><td>建议单独一块盘装系统</td></tr>
+      <tr><td>数据盘</td><td>NVMe 固态；4 卡以内单机 6T 起；4 卡以上每卡 1T 另加单机 2T；单盘 1T 起，禁机械盘；8 卡机建议 16T</td><td><span class="pill p-red">易踩坑</span> 建议三星 / Intel 企业级，国产盘易掉盘</td></tr>
+      <tr><td>PCIe</td><td>4090 需 PCIe 4.0 x16 / x8 或 PCIe 3.0 x16；其他最低 PCIe 3.0 x8</td><td>GPU 直插主板；转接线多数会掉卡</td></tr>
+      <tr><td>网络</td><td>单线上行 ≥200Mbps、下行 ≥1000Mbps；不多线汇聚；不跑 PCDN；任何运营商；一条线最多供 5 台服务器；推荐单线上行 500Mbps 起</td><td><span class="pill p-red">硬性</span> 上行不足直接pass</td></tr>
+      <tr><td>形态</td><td>物理 X86 服务器，<b>禁止虚拟机上机</b></td><td>需能 7×24 稳定服务</td></tr>
+      <tr><td>审核周期</td><td>提交后约 3 个工作日（审核 → 测压 → 环境部署 → 业务部署）</td><td>业务按需开放，<b>上满即止</b></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>收益价格表（AI 云计算 N）</h2>
+  <p class="lead">平台按「单卡单价 × 有效调用时长」计费。下表为官方参考价，实际受型号、在线时长、调用率与行情影响。</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>GPU 型号</th><th>单价（元/小时/卡）</th><th>预估收益（元/卡/月）</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>RTX 5090-32G</td><td class="money">1.87</td><td class="money em">1,250</td><td><span class="pill p-teal">热推</span></td></tr>
+      <tr><td>RTX 5090D-32G</td><td class="money">1.78</td><td class="money">1,175</td><td><span class="pill p-teal">热推</span></td></tr>
+      <tr><td>RTX 5090D V2-24G</td><td class="money">1.48</td><td class="money">990</td><td>—</td></tr>
+      <tr><td>RTX 4090-48G</td><td class="money">1.78</td><td class="money em">1,200</td><td><span class="pill p-teal">热推</span></td></tr>
+      <tr><td>RTX 4090D-48G</td><td class="money">1.65</td><td class="money">1,110</td><td><span class="pill p-teal">热推</span></td></tr>
+      <tr><td>RTX 4080S-32G</td><td class="money">1.18</td><td class="money">815</td><td>—</td></tr>
+      <tr><td>RTX 4090-24G</td><td class="money">1.30</td><td class="money">870</td><td>—</td></tr>
+      <tr><td>RTX 3090-24G</td><td class="money">0.92</td><td class="money">600</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <div style="margin-top:14px;font-size:12.5px;color:#5d6673;background:#f7f9fc;border:1px solid var(--border);border-radius:8px;padding:12px 14px">
+    读数提示：以 4090-24G 为例，1.30 元/h × 730h = 949 元是理论满月上限，官方预估 870 元对应约 <b>92% 调用率</b>。这是理想值，新机首月通常达不到；按之前测算器的散户假设（50% 利用率），实际约为该预估的一半。收益数据后台实时更新，当月收益次月 18 日结算，节假日顺延。
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>五步对接流程（逐项打勾）</h2>
+  <p class="lead">勾选状态自动保存在本机浏览器，关掉页面再打开不会丢。</p>
+
+  <div class="step">
+    <div class="step-head"><input type="checkbox" class="chk"><strong>第 1 步 · 选业务并联系客服确认</strong><span class="badge">准备</span></div>
+    <ul>
+      <li>打开业务文档 <span class="cmd">doc.xingsongyun.com</span>，主推业务为 <b>AI 云计算 N</b>（非 CDN 业务）。</li>
+      <li>确认硬件清单是否达标，尤其是 <span class="key">数据盘容量</span>与 <span class="key">上行带宽</span>。</li>
+      <li>若只有单卡或 12–24G 卡，务必问清：走 AI 云计算 N 还是 AI 云计算 2，收益单价是否不同。</li>
+      <li>询问当前是否开放上机名额——业务按需开放，<b>上满即止</b>。</li>
+      <li>客服会提供一对一指导，可先加微信再动手。</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-head"><input type="checkbox" class="chk"><strong>第 2 步 · 购买上机码，拿订单号</strong><span class="badge">前置条件</span></div>
+    <ul>
+      <li>微信搜索小程序 <span class="cmd">星松购</span>，购买<b>云计算上机码</b>。</li>
+      <li>购买后获得<span class="crit">订单号</span>，第 4 步绑定设备时必填，没有订单号无法上机。</li>
+      <li>另一个小程序名为 <span class="cmd">星松云</span>，用于后续设备管理与查看收益，两个都要加。</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-head"><input type="checkbox" class="chk"><strong>第 3 步 · 烧录专用系统镜像</strong><span class="badge">关键</span></div>
+    <ul>
+      <li>下载镜像 <span class="cmd">云计算251201.iso</span>：<span class="cmd">minio.lightcc.cloud/osimages/</span>，备用域名 <span class="cmd">minio3.lightcc.cloud</span>。</li>
+      <li>下载烧录工具 <span class="cmd">rufus-3.18.exe</span>（同目录），用 Rufus 把镜像写入 U 盘。</li>
+      <li>上机前 <span class="crit">关闭主板安全启动（Secure Boot）</span>，否则装不上。</li>
+      <li>U 盘启动机器（UEFI / Legacy 均可），安装过程中所有选项与官方图文教程保持一致。</li>
+      <li>网卡 IPv6 设置选 <b>DHCP</b> 并 Save，等获取 IPv6 地址后再继续——保证网络畅通。</li>
+      <li>选择安装位置时 <span class="crit">取消勾选 LVM</span>，此项至关重要，勾错会导致上机部署失败。</li>
+      <li>设置用户名 <span class="cmd">ubuntu</span>，密码 <span class="cmd">x67096996</span>（官方镜像固定值，填错直接上机失败）。</li>
+      <li>软件选择界面 <span class="crit">勾选安装 OpenSSH</span>，否则后续无法远程维护。</li>
+      <li>安装约 15–30 分钟，出现 Install complete 后选 Reboot Now，<b>移除 U 盘</b>再回车重启。</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-head"><input type="checkbox" class="chk"><strong>第 4 步 · 获取设备 UUID</strong><span class="badge">关键</span></div>
+    <ul>
+      <li>重启完成后屏幕出现二维码，微信扫码即可获取设备 <span class="crit">UUID</span>，二维码下方也会直接显示。</li>
+      <li>若重启后没弹出二维码，再次重启或检查网络；多次重启仍无，在终端输入 <span class="cmd">uuid.sh</span> 查看。</li>
+      <li>UUID 是设备的唯一身份标识，复制准确，绑定时要用。</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-head"><input type="checkbox" class="chk"><strong>第 5 步 · 后台绑定设备并等待上线</strong><span class="badge">完成</span></div>
+    <ul>
+      <li><b>小程序端</b>：登录「星松云」小程序 → 选择上机 → 输入 UUID → 添加设备 → 填入订单号和设备信息 → 提交。</li>
+      <li><b>网页端</b>：登录 <span class="cmd">admin.xingsongyun.com</span> → 设备列表 → 云计算 → 添加设备 → 输入 UUID → 填订单号与设备信息 → 提交。</li>
+      <li>提交后进入审核、测压、环境部署、业务部署，<b>约 3 个工作日</b>。</li>
+      <li>上线后后台实时显示跑量状态与收益明细，可在设备列表中查看状态。</li>
+      <li>同机房多台服务器（50 卡起）可咨询「核心算力供应商方案」，调度利用率更高。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>运营红线与下机规则</h2>
+  <div class="grid2">
+    <div class="callout">
+      <h4><span class="dot d-red"></span>运行期禁止事项</h4>
+      <ul>
+        <li>不得随意断网、断电、关机、重启设备。</li>
+        <li>需要停机维护，须提前联系客服预约时间。</li>
+        <li>禁止跑 PCDN，禁止多线汇聚，禁止虚拟机上机。</li>
+        <li>系统盘、数据盘禁止使用机械硬盘。</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <h4><span class="dot d-warn"></span>下机流程</h4>
+      <ul>
+        <li>必须在<b>无调用状态</b>下于后台提交下机申请。</li>
+        <li>等用户数据迁移完成后才能下机，一般 7 个工作日内完成，后台有状态显示。</li>
+        <li>不按正常流程下机，会产生<b>收益扣罚</b>，甚至取消上机资格。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">5</span>官方入口与联系方式</h2>
+  <div class="sources">
+    <b>官网</b>：<a href="https://www.xingsongyun.com/">www.xingsongyun.com</a>　·　<b>业务文档</b>：<a href="https://doc.xingsongyun.com/">doc.xingsongyun.com</a><br>
+    <b>管理后台</b>：<a href="http://admin.xingsongyun.com/">admin.xingsongyun.com</a>　·　<b>微信小程序</b>：星松云（设备管理）、星松购（购买上机码）<br>
+    <b>镜像下载</b>：<a href="https://minio.lightcc.cloud/osimages/%E4%BA%91%E8%AE%A1%E7%AE%97251201.iso">云计算251201.iso</a>　·　<b>烧录工具</b>：rufus-3.18.exe（同目录）<br>
+    <b>详细文档</b>：<a href="https://doc.xingsongyun.com/cloud/yjsN.html">显卡接入要求与收益价格表</a>　·　<a href="https://doc.xingsongyun.com/cloud/%E4%BA%91%E8%AE%A1%E7%AE%97%E7%B3%BB%E7%BB%9F%E5%AE%89%E8%A3%85%E5%8F%8A%E4%B8%8A%E6%9C%BA%E6%B5%81%E7%A8%8B.html">系统安装及上机流程</a>　·　<a href="https://doc.xingsongyun.com/cloud/%E6%A0%B8%E5%BF%83%E7%AE%97%E5%8A%9B%E4%BE%9B%E5%BA%94%E5%95%86.html">核心算力供应商方案</a><br>
+    <b>公司</b>：星松信息科技（郑州）有限公司，郑州市金水区丰庆路 68 号瀚宇国际 7 层；成立 2020 年，注册资本 2000 万元；增值电信业务经营许可证 B1-20213553，ICP 备案 豫ICP备2021029351号-1。
+  </div>
+</section>
+
+<footer>本清单由牛马按星松云官方技术文档整理 · 核对日期 2026-12-09 · 规则与价格以平台实时公告为准</footer>
+</div>
+<script>
+(function(){
+  var KEY='xingsongyun_checklist_v1';
+  var boxes=[].slice.call(document.querySelectorAll('.chk'));
+  try{
+    var saved=JSON.parse(localStorage.getItem(KEY)||'[]');
+    boxes.forEach(function(b,i){if(saved[i])b.checked=true});
+  }catch(e){}
+  function update(){
+    var done=boxes.filter(function(b){return b.checked}).length;
+    document.getElementById('pct').textContent=done+' / '+boxes.length;
+    var p=boxes.length?Math.round(done/boxes.length*100):0;
+    document.getElementById('pctText').textContent=p+'%';
+    document.getElementById('barFill').style.width=p+'%';
+    try{localStorage.setItem(KEY,JSON.stringify(boxes.map(function(b){return b.checked})))}catch(e){}
+  }
+  boxes.forEach(function(b){b.addEventListener('change',update)});
+  update();
+})();
+</script>
+</body>
+</html>
